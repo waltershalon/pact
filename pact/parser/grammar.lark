@@ -1,0 +1,138 @@
+// Pact Language Grammar v0.1
+// "You don't write code. You write pacts. AI honors them."
+
+start: block+
+
+block: meta_block
+     | context_block
+     | type_def
+     | intent_block
+     | flow_block
+
+// === META BLOCK ===
+meta_block: "meta" "{" meta_field+ "}"
+meta_field: IDENT ":" string_value
+
+// === CONTEXT BLOCK ===
+context_block: "context" "{" context_section+ "}"
+context_section: knowledge_section | assumptions_section | references_section
+knowledge_section: "knowledge" "{" string_value+ "}"
+assumptions_section: "assumptions" "{" string_value+ "}"
+references_section: "references" "{" ref_field+ "}"
+ref_field: IDENT ":" string_value
+
+// === TYPE DEFINITIONS ===
+type_def: "type" IDENT "=" type_expr type_meta?
+        | "type" IDENT type_body
+
+type_body: "{" type_field ("," type_field)* ","? "}"
+         | "{" type_field+ "}"
+
+type_field: IDENT ":" type_expr annotation?
+
+type_expr: base_type bounds?
+         | generic_type bounds?
+         | IDENT bounds?
+
+base_type: "Int" | "Float" | "String" | "Bool" | "DateTime" | "Duration"
+         | "AudioBuffer"
+
+generic_type: "List" "<" type_expr ">"
+            | "Set" "<" type_expr ">"
+            | "Map" "<" type_expr "," type_expr ">"
+            | "Optional" "<" type_expr ">"
+
+bounds: "[" bound_spec "]"
+bound_spec: range_bound | pattern_bound | enum_bound | min_bound
+range_bound: number ".." number
+min_bound: number ".."
+pattern_bound: REGEX
+enum_bound: string_value ("|" string_value)*
+
+// === INTENT BLOCK ===
+intent_block: "intent" IDENT "{" intent_section+ "}"
+
+intent_section: description_section
+              | inputs_section
+              | outputs_section
+              | constraints_section
+              | guarantees_section
+              | implementation_section
+              | explain_section
+              | feedback_section
+
+description_section: "description" ":" string_value
+
+inputs_section: "inputs" "{" typed_field+ "}"
+outputs_section: "outputs" "{" typed_field+ "}"
+
+typed_field: IDENT ":" type_expr annotation?
+
+annotation: "->" string_value
+
+// === CONSTRAINTS ===
+constraints_section: "constraints" "{" constraint+ "}"
+
+constraint: require_constraint | forbid_constraint | prefer_constraint
+
+require_constraint: "require" ":" expression constraint_clause*
+forbid_constraint: "forbid" ":" expression constraint_clause*
+prefer_constraint: "prefer" ":" expression constraint_clause*
+
+constraint_clause: else_clause | reason_clause
+else_clause: "else" ":" string_value
+reason_clause: "reason" ":" string_value
+
+// === GUARANTEES ===
+guarantees_section: "guarantees" "{" guarantee+ "}"
+
+guarantee: "assert" ":" expression guarantee_clause+
+
+guarantee_clause: tag_clause | reason_clause | tolerance_clause | when_clause
+tag_clause: "tag" ":" string_value
+tolerance_clause: "tolerance" ":" number
+when_clause: "when" ":" expression
+
+// === IMPLEMENTATION (stub — filled by AI) ===
+implementation_section: "implementation" "{" impl_field* "}"
+impl_field: IDENT ":" (string_value | IDENT | number)
+          | "#" /[^\n]*/
+
+// === EXPLAIN (stub) ===
+explain_section: "explain" "{" explain_content* "}"
+explain_content: choice_block | "#" /[^\n]*/
+choice_block: "choice" string_value "{" explain_field+ "}"
+explain_field: IDENT ":" (string_value | string_list)
+string_list: "[" string_value ("," string_value)* ","? "]"
+
+// === FEEDBACK (stub) ===
+feedback_section: "feedback" "{" feedback_content* "}"
+feedback_content: rejection_block | "#" /[^\n]*/
+rejection_block: "rejection" string_value "{" feedback_field+ "}"
+feedback_field: IDENT ":" string_value
+
+// === FLOW BLOCK ===
+flow_block: "flow" IDENT "{" flow_section+ "}"
+flow_section: description_section | flow_step | guarantees_section
+flow_step: "step" IDENT ":" IDENT flow_clause* annotation?
+flow_clause: "requires" ":" expression
+
+// === EXPRESSIONS (opaque — treated as strings for v0.1) ===
+// Expressions are Python-like and passed through to the emitter
+expression: /[^\n]+?(?=\s*(else|reason|tag|tolerance|when|assert|require|forbid|prefer|$|\}))/
+
+// === PRIMITIVES ===
+string_value: ESCAPED_STRING
+number: SIGNED_NUMBER
+
+IDENT: /[a-zA-Z_][a-zA-Z0-9_.]*/
+REGEX: "/" /[^\/]+/ "/"
+
+// === WHITESPACE & COMMENTS ===
+%import common.ESCAPED_STRING
+%import common.SIGNED_NUMBER
+%import common.WS
+%import common.SH_COMMENT
+
+%ignore WS
+%ignore SH_COMMENT

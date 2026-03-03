@@ -1,0 +1,35 @@
+Sarah: Alright everyone, lets kick off the sprint planning. So first up, the dashboard redesign. Jake, where are we on that?
+
+Jake: I finished the wireframes last week. The main blocker right now is we need the API endpoints from the backend team. I talked to Priya and she said they should have them ready by Wednesday.
+
+Sarah: Okay good. Jake can you follow up with Priya by end of day Tuesday to make sure we are on track? I dont want us blocked again like last sprint.
+
+Jake: Yeah I will ping her tomorrow.
+
+Sarah: Great. Next item - the authentication bug. Users are getting logged out randomly after about 30 minutes. This is high priority, we have had 15 customer complaints this week.
+
+Marcus: I looked into it. I think it is a token refresh issue. The refresh token is expiring before the access token gets renewed. I should be able to fix it by Thursday if I focus on it.
+
+Sarah: Make that your top priority Marcus. Can you also write up a postmortem once its fixed? We need to understand how this got past QA.
+
+Marcus: Sure, I will have the fix and the postmortem done by Friday.
+
+Sarah: Perfect. Now the bigger question - should we move to the new cloud provider? The current one has been having reliability issues and the costs are going up 20 percent next quarter.
+
+Jake: I think we should at least do a proof of concept. The migration would be a big effort though, probably 2-3 sprints.
+
+Marcus: What about the data transfer costs? Last time I checked, moving our database would cost around 5000 dollars.
+
+Sarah: Good point. Jake can you put together a cost comparison document by next Monday? Include the migration costs, ongoing savings, and a risk assessment.
+
+Jake: On it.
+
+Sarah: One more thing - we need to hire another frontend developer. The workload is not sustainable with just Jake on frontend. I will talk to HR this week about opening the requisition.
+
+Marcus: Should we consider a contractor in the meantime?
+
+Sarah: Thats a good idea. Marcus can you check with that agency we used last year and get a quote by Wednesday?
+
+Marcus: Will do.
+
+Sarah: Alright I think thats everything. To recap - Jake follows up with Priya, Marcus fixes the auth bug, Jake does the cloud cost analysis, and Marcus checks on contractors. Lets regroup Friday afternoon to check progress. Meeting adjourned.

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>voicenotes — Voice to Structured Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg class="logo-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="16" cy="16" r="8" fill="currentColor"/>
+                    <path d="M16 8 L16 16 L22 16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <h1>voicenotes</h1>
+            </div>
+            <p class="tagline">Transform conversations into structured insights</p>
+        </header>
+
+        <!-- Input Section -->
+        <main class="main-content">
+            <section class="input-section" id="inputSection">
+                <div class="input-header">
+                    <h2>Conversation Transcript</h2>
+                    <div class="use-case-badges">
+                        <span class="badge" title="Personal voice memos">💭 Personal</span>
+                        <span class="badge" title="Team meetings">👥 Meetings</span>
+                        <span class="badge" title="Client sessions">📋 Sessions</span>
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <label for="transcript" class="visually-hidden">Paste or type your conversation transcript</label>
+                    <textarea 
+                        id="transcript" 
+                        name="transcript" 
+                        rows="12"
+                        placeholder="Paste your transcript here...
+
+Examples:
+• Personal: &quot;I need to call the dentist tomorrow and reschedule that appointment. Also reminder to buy groceries before Friday. Maybe I should start that side project I've been thinking about.&quot;
+
+• Team Meeting: &quot;Sarah: We decided to go with option B for the new feature. John, can you update the docs by end of week? Mike: I'm concerned about the API rate limits. We should revisit that next sprint.&quot;
+
+• Client Session: &quot;Client mentioned feeling stressed about the upcoming deadline. We agreed on three action items: delegate the report to Jane, schedule a check-in for Monday, and block off Friday afternoon for focused work.&quot;"
+                        aria-describedby="transcript-help"
+                        required
+                    ></textarea>
+                    <div id="transcript-help" class="input-help">
+                        <svg class="help-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 11.5V11.5M8 8.5V4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        Supports speaker labels (e.g., "John:", "Speaker 1:") and multi-turn conversations
+                    </div>
+                </div>
+
+                <button type="button" id="processBtn" class="primary-btn" aria-label="Process transcript and extract structured notes">
+                    <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 3L10 17M10 17L16 11M10 17L4 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Extract Notes
+                </button>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section hidden" id="resultsSection" aria-live="polite">
+                <div class="results-header">
+                    <h2>Structured Notes</h2>
+                    <button type="button" id="newNoteBtn" class="secondary-btn" aria-label="Start a new note">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        New Note
+                    </button>
+                </div>
+
+                <!-- Conversation Type Card -->
+                <div class="card conversation-card">
+                    <div class="card-header">
+                        <h3>Conversation Overview</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="conversation-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Type</span>
+                                <span class="meta-value" id="conversationType"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Speakers</span>
+                                <span class="meta-value" id="speakerCount"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Formality</span>
+                                <span class="meta-value" id="formality"></span>
+                            </div>
+                        </div>
+                        <div class="summary-box">
+                            <h4>Summary</h4>
+                            <p id="summary"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks Card -->
+                <div class="card tasks-card">
+                    <div class="card-header">
+                        <h3>
+                            <svg class="card-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M7 10L9 12L13 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Action Items
+                        </h3>
+                        <span class="count-badge" id="tasksCount">0</span>
+                    </div>
+                    <div class="card-content">
+                        <div id="tasksList" class="items-list"></div>
+                        <div id="noTasks" class="empty-state hidden">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" opacity="0.3">
+                                <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 24H32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <p>No action items found</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights Card -->
+                <div class="card insights-card">
+                    <div class="card-header">
+                        <h3>
+                            <svg class="card-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 3L12 8L17 8L13 11.5L15 17L10 13.5L5 17L7 11.5L3 8L8 8L10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                            Key Insights
+                        </h3>
+                        <span class="count-badge" id="insightsCount">0</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="insights-categories">
+                            <button class="category-filter active" data-category="all">All</button>
+                            <button class="category-filter" data-category="DECISION">Decisions</button>
+                            <button class="category-filter" data-category="QUESTION">Questions</button>
+                            <button class="category-filter" data-category="RISK">Risks</button>
+                            <button class="category-filter" data-category="IDEA">Ideas</button>
+                            <button class="category-filter" data-category="FOLLOWUP">Follow-ups</button>
+                        </div>
+                        <div id="insightsList" class="items-list"></div>
+                        <div id="noInsights" class="empty-state hidden">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" opacity="0.3">
+                                <circle cx="24" cy="24" r="16" stroke="currentColor" stroke-width="2"/>
+                                <path d="M24 16V24L28 28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <p>No insights found</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay hidden" id="loadingOverlay">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+                <p class="loading-text">Processing transcript...</p>
+                <p class="loading-subtext">Extracting tasks, decisions, and insights</p>
+            </div>
+        </div>
+
+        <!-- Error Toast -->
+        <div class="toast error-toast hidden" id="errorToast" role="alert" aria-live="assertive">
+            <svg class="toast-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="2"/>
+                <path d="M10 6V10M10 13V14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span id="errorMessage"></span>
+            <button type="button" class="toast-close" id="closeToast" aria-label="Close error message">×</button>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

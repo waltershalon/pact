@@ -1,0 +1,4 @@
+flask>=3.0
+flask-cors
+anthropic
+pydantic>=2.0
